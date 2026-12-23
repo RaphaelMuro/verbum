@@ -1,0 +1,8 @@
+node_modules
+dist
+dev-dist
+coverage
+*.log
+*.local
+.bible-cache
+.DS_Store
