@@ -132,19 +132,18 @@ export const ReaderPage = () => {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <div className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:grid-cols-[minmax(0,1fr)_8rem_auto]">
+      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_8rem_auto]">
         <SelectField label="Livro" hideLabel value={book} onChange={(event) => {
             if (isBookId(event.target.value)) navigate(paths.reader(event.target.value, 1))
           }} options={books.map((item) => ({ value: item.id, label: item.name }))} />
         <SelectField
           label="Capítulo"
           hideLabel
-          className="max-sm:order-3 max-sm:col-span-2"
           value={String(chapter)}
           onChange={(event) => navigate(paths.reader(book, Number(event.target.value)))}
           options={Array.from({ length: info.chapters }, (_, index) => ({ value: String(index + 1), label: `Capítulo ${index + 1}` }))}
         />
-        <Segmented label="Tradução" value={translation} onChange={changeTranslation} options={translations.map((item) => ({ value: item.id, label: item.shortName }))} />
+        <Segmented label="Tradução" className="max-sm:col-span-2" value={translation} onChange={changeTranslation} options={translations.map((item) => ({ value: item.id, label: item.shortName }))} />
       </div>
       <header className="mb-6 text-center">
         <p className="text-sm font-semibold text-accent">{translationById.get(translation)?.name}</p>

@@ -1,4 +1,4 @@
-export type TranslationId = 'blivre' | 'kjv' | 'web'
+export type TranslationId = 'blivre' | 'alm1911' | 'kjv' | 'web'
 
 export interface Translation {
   id: TranslationId
@@ -19,6 +19,15 @@ export const translations: Translation[] = [
     license: 'Creative Commons Atribuição 3.0 Brasil (CC BY 3.0 BR)',
     attribution: 'Projeto Bíblia Livre. Texto com ajustes de formatação feitos pelo Verbum.',
     url: 'https://sites.google.com/site/biblialivre',
+  },
+  {
+    id: 'alm1911',
+    name: 'Almeida 1911 (grafia antiga)',
+    shortName: 'ALMEIDA',
+    language: 'pt',
+    license: 'Texto em domínio público; módulo digital sob licença GPL',
+    attribution: 'João Ferreira de Almeida, reimpressão de 1911. Digitalização distribuída pela CrossWire.',
+    url: 'https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=PorAlmeida1911',
   },
   {
     id: 'kjv',
