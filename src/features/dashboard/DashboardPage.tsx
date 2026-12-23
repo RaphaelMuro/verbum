@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Layers } from 'lucide-react'
+import { Flame, Layers } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSettings } from '@/app/SettingsProvider'
 import { Button, ButtonLink } from '@/components/ui/Button'
@@ -55,14 +55,17 @@ export const DashboardPage = () => {
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4">
-      <div>
-        <div className="flex justify-between gap-3 text-sm text-muted">
-          <span>
+      <div className="flex items-center gap-4">
+        <Link to={paths.progress} aria-label={`Ofensiva: ${pluralize(streak.current, 'dia seguido', 'dias seguidos')}`} className="flex min-h-14 shrink-0 items-center gap-2 rounded-2xl border border-line bg-surface px-4">
+          <Flame size={26} className={streak.current > 0 ? 'fill-accent text-accent' : 'text-muted'} aria-hidden />
+          <span className="font-serif text-3xl font-semibold tabular-nums">{streak.current}</span>
+        </Link>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-muted">
             Hoje: {done} de {settings.dailyGoal}
-          </span>
-          {streak.current > 0 && <span>{pluralize(streak.current, 'dia seguido', 'dias seguidos')}</span>}
+          </p>
+          <ProgressBar value={done / settings.dailyGoal} label="Meta diária" size="sm" tone="accent" className="mt-2" />
         </div>
-        <ProgressBar value={done / settings.dailyGoal} label="Meta diária" size="sm" tone="accent" className="mt-2" />
       </div>
 
       <h1 className="sr-only">Estudo de hoje</h1>

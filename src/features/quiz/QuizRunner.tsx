@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSettings } from '@/app/SettingsProvider'
 import { ArrowRight, Puzzle, X } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button, IconButton } from '@/components/ui/Button'
 import { ProgressBar } from '@/components/ui/Progress'
-import { EmptyState } from '@/components/ui/States'
+import { EmptyState, PageSkeleton } from '@/components/ui/States'
 import { QuestionCard } from '@/components/quiz/QuestionCard'
 import { FeedbackPanel } from '@/components/quiz/FeedbackPanel'
 import { PassageModal } from '@/components/bible/PassageModal'
@@ -15,10 +15,27 @@ import { useHotkeys } from '@/hooks/useHotkeys'
 import { paths } from '@/routes/paths'
 import { checkAchievements } from '@/services/achievements/achievementService'
 import { refreshStreak } from '@/services/progress/reviewService'
+import { adaptiveStateKey, initialAdaptiveState, type AdaptiveState } from '@/services/quiz/adaptive'
+import { readValue } from '@/services/database/db'
 import { useCatalog } from '@/hooks/useCatalog'
 import { useToast } from '@/components/ui/Toast'
 
-export const QuizRunner = ({ setup, title, onRestart }: { setup: QuizSetup; title: string; onRestart: () => void }) => {
+interface QuizRunnerProps {
+  setup: QuizSetup
+  title: string
+  onRestart: () => void
+}
+
+export const QuizRunner = (props: QuizRunnerProps) => {
+  const [saved, setSaved] = useState<AdaptiveState>()
+  useEffect(() => {
+    void readValue(adaptiveStateKey, initialAdaptiveState()).then(setSaved)
+  }, [])
+  const setup = useMemo(() => ({ ...props.setup, saved }), [props.setup, saved])
+  return saved === undefined ? <PageSkeleton /> : <QuizSession {...props} setup={setup} />
+}
+
+const QuizSession = ({ setup, title, onRestart }: QuizRunnerProps) => {
   const { settings } = useSettings()
   const readBooks = useMemo(() => readBooksScope(settings.readBooks, settings.onlyReadBooks), [settings.readBooks, settings.onlyReadBooks])
   const scopedSetup = useMemo(() => ({ ...setup, readBooks }), [setup, readBooks])

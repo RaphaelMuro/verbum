@@ -7,6 +7,8 @@ export interface AdaptiveState {
   recent: boolean[]
 }
 
+export const adaptiveStateKey = 'quizLevel'
+
 export const initialAdaptiveState = (level: Difficulty = 'beginner'): AdaptiveState => ({ level, streak: 0, recent: [] })
 
 const shift = (level: Difficulty, amount: number): Difficulty => {

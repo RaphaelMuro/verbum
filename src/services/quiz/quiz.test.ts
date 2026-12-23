@@ -61,6 +61,14 @@ describe('quiz', () => {
     expect(evaluateResponse(match, { format: 'match', rights: match.pairs.map((pair) => pair.right) })).toBe(true)
   })
 
+  it('keeps verse location questions for advanced students', () => {
+    const mixed = context(7)
+    Array.from({ length: 40 }).forEach(() => {
+      expect(generateQuestion({ ...mixed, level: 'beginner' }, ['multiple-choice', 'identify-book', 'identify-chapter'])?.kind).toBe('multiple-choice')
+    })
+    expect(generateQuestion({ ...context(3), level: 'beginner' }, ['identify-book'])?.kind).toBe('identify-book')
+  })
+
   it('adapts difficulty to performance', () => {
     let state = initialAdaptiveState('beginner')
     state = adaptLevel(adaptLevel(adaptLevel(state, true), true), true)

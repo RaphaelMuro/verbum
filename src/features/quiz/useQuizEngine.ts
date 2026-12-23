@@ -1,12 +1,13 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useCatalog } from '@/hooks/useCatalog'
 import { cardInReadBooks, isTargetedFilter, matchesFilter } from '@/services/content/cardFilter'
-import { adaptLevel, initialAdaptiveState, type AdaptiveState } from '@/services/quiz/adaptive'
+import { adaptiveStateKey, adaptLevel, initialAdaptiveState, type AdaptiveState } from '@/services/quiz/adaptive'
 import { evaluateResponse } from '@/services/quiz/evaluate'
 import { generateQuestion, generateQuiz, type QuizContext } from '@/services/quiz/quizGenerator'
 import type { QuizKind, QuizQuestion, QuizResponse } from '@/services/quiz/quizTypes'
 import { recordQuizAnswer } from '@/services/progress/reviewService'
 import type { Difficulty } from '@/types/content'
+import { writeValue } from '@/services/database/db'
 import type { CardFilter } from '@/types/progress'
 
 export interface QuizSetup {
@@ -16,6 +17,7 @@ export interface QuizSetup {
   filter: CardFilter
   exam: boolean
   readBooks?: Set<string>
+  saved?: AdaptiveState
 }
 
 export interface AnsweredQuestion {
@@ -26,8 +28,9 @@ export interface AnsweredQuestion {
 
 export const useQuizEngine = (setup: QuizSetup) => {
   const catalog = useCatalog()
-  const startLevel: Difficulty = setup.level === 'adaptive' ? 'beginner' : setup.level
-  const adaptive = useRef<AdaptiveState>(initialAdaptiveState(startLevel))
+  const [initial] = useState<AdaptiveState>(() => (setup.level === 'adaptive' ? (setup.saved ?? initialAdaptiveState()) : initialAdaptiveState(setup.level)))
+  const startLevel = initial.level
+  const adaptive = useRef(initial)
   const context = useMemo<QuizContext>(() => {
     const matching = catalog.cards.filter((card) => matchesFilter(card, setup.filter))
     const scoped = isTargetedFilter(setup.filter) ? matching : matching.filter((card) => cardInReadBooks(card, setup.readBooks))
@@ -53,6 +56,7 @@ export const useQuizEngine = (setup: QuizSetup) => {
       if (setup.level === 'adaptive') {
         adaptive.current = adaptLevel(adaptive.current, correct)
         context.level = adaptive.current.level
+        void writeValue(adaptiveStateKey, adaptive.current)
       }
     },
     [current, currentAnswer, setup.level, context],

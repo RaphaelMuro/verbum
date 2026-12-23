@@ -202,7 +202,11 @@ const identifyBook = (context: QuizContext): ChoiceQuestion | null => {
   const book = context.catalog.bookById.get(parseRef(verse.ref).book)
   if (book === undefined) return null
   const candidates = context.catalog.books.filter((item) => item.id !== book.id && item.testament === book.testament)
-  const wrong = shuffle(candidates, context.random).sort((a, b) => Number(b.group === book.group) - Number(a.group === book.group)).slice(0, 3).map((item) => item.name)
+  const closeness = suitsLevel('identify-book', context.level) ? 1 : -1
+  const wrong = shuffle(candidates, context.random)
+    .sort((a, b) => closeness * (Number(b.group === book.group) - Number(a.group === book.group)))
+    .slice(0, 3)
+    .map((item) => item.name)
   return {
     id: questionId('identify-book', verse.ref),
     format: 'choice',
@@ -543,8 +547,13 @@ const generators: Record<QuizKind, (context: QuizContext) => QuizQuestion | null
   'match-prophecies': matchProphecies,
 }
 
+const minimumLevel: Partial<Record<QuizKind, Difficulty>> = { 'identify-book': 'advanced', 'identify-chapter': 'expert' }
+
+const suitsLevel = (kind: QuizKind, level: Difficulty): boolean => difficultyOrder.indexOf(level) >= difficultyOrder.indexOf(minimumLevel[kind] ?? 'beginner')
+
 export const generateQuestion = (context: QuizContext, kinds: QuizKind[]): QuizQuestion | null => {
-  const order = shuffle(kinds, context.random)
+  const suited = kinds.filter((kind) => suitsLevel(kind, context.level))
+  const order = shuffle(suited.length > 0 ? suited : kinds, context.random)
   for (const kind of order) {
     const question = generators[kind](context)
     if (question !== null) return question
