@@ -22,7 +22,7 @@ import { paths } from '@/routes/paths'
 import { createId } from '@/utils/text'
 import type { SessionConfig } from '@/types/progress'
 import type { CategoryId } from '@/types/content'
-import type { QuizKind } from '@/services/quiz/quizTypes'
+import { games, mixedKinds, quizPath } from '@/services/quiz/games'
 
 type Format = 'cards' | 'quiz'
 
@@ -35,8 +35,6 @@ const subjects: Array<{ label: string; categories: CategoryId[] }> = [
   { label: 'Curiosidades', categories: ['curiosities', 'treasures'] },
 ]
 
-const quizPath = (kinds: QuizKind[]): string => `${paths.quiz}?tipos=${kinds.join(',')}&n=10`
-
 export const StudyHubPage = () => {
   const { settings } = useSettings()
   const catalog = useCatalog()
@@ -46,7 +44,7 @@ export const StudyHubPage = () => {
   const start = useStartSession()
   const navigate = useNavigate()
   const { notify } = useToast()
-  const [format, setFormat] = useState<Format>('cards')
+  const [format, setFormat] = useState<Format>('quiz')
   const [config, setConfig] = useState<SessionConfig>(() => ({
     filter: { ...emptyFilter(), difficulties: settings.defaultDifficulty === 'mixed' ? [] : [settings.defaultDifficulty] },
     kind: 'mixed',
@@ -69,25 +67,21 @@ export const StudyHubPage = () => {
       return
     }
     if (categories.length === 0) {
-      navigate(quizPath(['multiple-choice']))
+      navigate(quizPath(mixedKinds))
       return
     }
-    const scope: PracticeScope = { title: label, filter, kinds: defaultScopeKinds }
+    const scope: PracticeScope = { title: label, filter, kinds: categories.includes('verses') ? ['complete-verse', 'identify-book', ...defaultScopeKinds] : defaultScopeKinds }
     navigate(paths.quiz, { state: { scope } })
   }
 
   const practiceModes: LinkListItem[] = [
     { label: 'Rever meus erros', onSelect: () => start({ config: mistakesSession(settings.sessionSize) }) },
     { label: 'Favoritos', onSelect: () => start({ config: favoritesSession(settings.sessionSize) }) },
-    { label: 'Complete o versículo', onSelect: () => navigate(quizPath(['complete-verse'])) },
-    { label: 'Descubra o personagem', onSelect: () => navigate(quizPath(['clues', 'who-am-i', 'secondary-characters'])) },
   ]
 
   const otherModes: LinkListItem[] = [
-    { label: 'Verdadeiro ou falso', onSelect: () => navigate(quizPath(['true-false'])) },
     { label: 'Digitar a resposta', onSelect: () => navigate(quizPath(['typing'])) },
     { label: 'Associar', onSelect: () => navigate(quizPath(['match-professions', 'match-prophecies', 'kinship'])) },
-    { label: 'Colocar em ordem', onSelect: () => navigate(quizPath(['order-books', 'order-events'])) },
     { label: 'Montar um quiz', to: paths.quiz },
     { label: 'Simulado', to: paths.exam },
     { label: 'Os 66 livros em ordem', onSelect: () => start({ config: { filter: emptyFilter(), kind: 'random', order: 'sequential', size: 66, reverse: false, title: 'Os 66 livros' }, cardIds: catalog.books.map((book) => `book-order-${book.id}`) }) },
@@ -109,14 +103,18 @@ export const StudyHubPage = () => {
   return (
     <div className="mx-auto max-w-xl">
       <PageHeader title="Estudar" />
+      <div className="mb-10">
+        <LinkList title="Jogos" items={games.map((game) => ({ label: game.label, to: quizPath(game.kinds) }))} />
+      </div>
+      <h2 className="mb-3 font-serif text-lg font-semibold">Por assunto</h2>
       <Segmented
         label="Formato"
         className="mb-4"
         value={format}
         onChange={setFormat}
         options={[
-          { value: 'cards', label: 'Flashcards' },
           { value: 'quiz', label: 'Marcar X' },
+          { value: 'cards', label: 'Flashcards' },
         ]}
       />
       <LinkRows items={subjects.map(({ label, categories }) => ({ label, onSelect: () => study(label, categories) }))} />

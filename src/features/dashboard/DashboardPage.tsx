@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ListChecks } from 'lucide-react'
+import { Layers } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSettings } from '@/app/SettingsProvider'
 import { Button, ButtonLink } from '@/components/ui/Button'
@@ -15,14 +15,14 @@ import { dailySession, starterSession } from '@/services/session/sessionPresets'
 import { readBooksScope } from '@/services/content/cardFilter'
 import { isDue } from '@/services/scheduler/scheduler'
 import { paths } from '@/routes/paths'
+import { games, mixedKinds, quizPath } from '@/services/quiz/games'
 import { toDayKey } from '@/utils/date'
 import { getBook } from '@/utils/references'
 import { pluralize } from '@/utils/text'
-import { cx } from '@/utils/cx'
 
 export const DashboardPage = () => {
   const { settings } = useSettings()
-  const { cards, cardById } = useAllCards()
+  const { cards } = useAllCards()
   const reviews = useReviewMap()
   const favorites = useFavoriteCardIds()
   const activity = useActivity()
@@ -52,7 +52,6 @@ export const DashboardPage = () => {
   const due = [...reviews.values()].filter((review) => isDue(review, now)).length
   const today = activity.find((entry) => entry.day === toDayKey())
   const done = (today?.cards ?? 0) + (today?.quizQuestions ?? 0)
-  const card = cardById.get(queue[0] ?? '')
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4">
@@ -67,31 +66,34 @@ export const DashboardPage = () => {
       </div>
 
       <h1 className="sr-only">Estudo de hoje</h1>
-      <section className="flex min-h-[max(18rem,calc(100dvh-25rem))] flex-col rounded-[1.75rem] bg-primary p-6 text-on-primary sm:min-h-[22rem]">
-        {paused !== null ? (
-          <>
-            <p className="text-sm opacity-80">Sessão pausada</p>
-            <p className="flex flex-1 items-center font-serif text-3xl leading-tight font-semibold">Faltam {pluralize(paused.queue.length - paused.index, 'cartão', 'cartões')}.</p>
-            <ButtonLink to={paths.session} variant="inverse" size="lg" fullWidth>
-              Continuar
-            </ButtonLink>
-          </>
-        ) : card !== undefined ? (
-          <>
-            <p className="text-sm opacity-80">{due > 0 ? pluralize(due, 'revisão esperando', 'revisões esperando') : 'Cartão novo'}</p>
-            <p className={cx('flex flex-1 items-center py-5 font-serif leading-snug font-semibold text-balance', card.front.length > 140 ? 'text-lg' : card.front.length > 70 ? 'text-2xl' : 'text-3xl')}>{card.front}</p>
-            <Button variant="inverse" size="lg" fullWidth onClick={() => start({ config, queue, reveal: true })}>
-              Ver resposta
-            </Button>
-          </>
-        ) : (
-          <p className="flex flex-1 items-center font-serif text-3xl leading-tight font-semibold">Tudo em dia por hoje.</p>
-        )}
+      <section className="rounded-[1.75rem] bg-primary p-6 text-on-primary">
+        <p className="mb-5 font-serif text-3xl leading-tight font-semibold text-balance">Marque e complete.</p>
+        <ButtonLink to={quizPath(mixedKinds)} variant="inverse" size="lg" fullWidth>
+          Jogar
+        </ButtonLink>
       </section>
 
-      <ButtonLink to={`${paths.quiz}?tipos=multiple-choice&n=10`} variant="secondary" size="lg" icon={ListChecks} fullWidth>
-        Responder marcando X
-      </ButtonLink>
+      <ul className="grid grid-cols-2 gap-3">
+        {games.map((game) => (
+          <li key={game.label}>
+            <Link to={quizPath(game.kinds)} className="flex h-full min-h-20 items-center rounded-2xl border border-line bg-surface p-4 font-serif text-lg leading-snug font-semibold hover:border-line-strong">
+              {game.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      {paused !== null ? (
+        <ButtonLink to={paths.session} variant="secondary" size="lg" fullWidth>
+          Continuar cartões ({paused.queue.length - paused.index})
+        </ButtonLink>
+      ) : (
+        queue.length > 0 && (
+          <Button variant="secondary" size="lg" icon={Layers} fullWidth onClick={() => start({ config, queue })}>
+            {due > 0 ? `Revisar cartões (${due})` : 'Flashcards'}
+          </Button>
+        )
+      )}
 
       {settings.readBooks.length === 0 && (
         <Link to={paths.readBooks} className="flex min-h-11 items-center justify-center text-center text-sm text-muted underline underline-offset-4">
