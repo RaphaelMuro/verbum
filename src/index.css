@@ -1,0 +1,208 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Lora Variable', 'Lora', Georgia, 'Times New Roman', serif;
+  --shadow-soft: 0 0 #0000;
+  --shadow-lift: 0 2px 4px rgb(16 25 35 / 0.05), 0 12px 32px rgb(16 25 35 / 0.09);
+  --radius-card: 1.25rem;
+}
+
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface-2: #f1efe8;
+  --surface-3: #e9e6dc;
+  --primary: #213a36;
+  --primary-strong: #162925;
+  --on-primary: #f7f6f2;
+  --accent: #b89a61;
+  --accent-soft: #f3ecdd;
+  --ink: #202925;
+  --muted: #68736e;
+  --line: #e5e7e2;
+  --line-strong: #d3d6cf;
+  --success: #2e7a57;
+  --success-soft: #e3f1e9;
+  --danger: #b0463a;
+  --danger-soft: #f8e5e2;
+  --warning: #9a6b12;
+  --warning-soft: #f7edd6;
+  --info: #33669c;
+  --info-soft: #e2ecf6;
+  --font-scale: 1;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #101923;
+  --surface: #192633;
+  --surface-2: #1f2e3d;
+  --surface-3: #263849;
+  --primary: #d0af70;
+  --primary-strong: #e0c288;
+  --on-primary: #101923;
+  --accent: #d0af70;
+  --accent-soft: #2b3036;
+  --ink: #f1f1eb;
+  --muted: #a5b0bb;
+  --line: #2c3946;
+  --line-strong: #3a4a5a;
+  --success: #6cc496;
+  --success-soft: #1c3a30;
+  --danger: #ee8a7e;
+  --danger-soft: #42262a;
+  --warning: #e6b964;
+  --warning-soft: #3d3322;
+  --info: #8db7e3;
+  --info-soft: #1f3247;
+  color-scheme: dark;
+}
+
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+}
+
+html {
+  font-size: calc(100% * var(--font-scale));
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: none;
+  min-height: 100dvh;
+}
+
+fieldset {
+  min-width: 0;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+button,
+[role='button'] {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility pb-nav {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@keyframes skeleton {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-page {
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
+
+.print-only {
+  display: none;
+}

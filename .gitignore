@@ -1,8 +1,13 @@
+logs
+*.log
 node_modules
 dist
+dist-ssr
 dev-dist
-coverage
-*.log
 *.local
 .bible-cache
+.vscode/*
+!.vscode/extensions.json
+.idea
 .DS_Store
+coverage
